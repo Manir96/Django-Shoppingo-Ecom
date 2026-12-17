@@ -18,7 +18,7 @@
 	<!-- Bootstrap CSS -->
 	<link href="{% static 'assets/css/bootstrap.min.css' %}" rel="stylesheet">
 	<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-	<link href="{% static 'assets/css/app.css' %}" rel="stylesheet">
+	<link href="{% static 'assets/css/app.css' %}?v=2" rel="stylesheet">
 	<link href="{% static 'assets/css/product-cards.css' %}?v=3" rel="stylesheet">
 	<link href="{% static 'assets/css/account.css' %}?v=4" rel="stylesheet">
 	<link href="{% static 'assets/css/account-dashboard.css' %}?v=4" rel="stylesheet">
@@ -118,7 +118,7 @@
 								</div>
 								<div class="logo">
 									<a href="{% url 'home' %}">
-										<img src="{% static 'assets/images/logo-icon.png' %}" class="logo-icon" alt="" />
+										<img src="{% static 'assets/images/logo-icon.png' %}?v=2" class="logo-icon" alt="ManirShop.com" />
 									</a>
 								</div>
 							</div>
@@ -212,7 +212,7 @@
 				<nav class="navbar navbar-expand-xl w-100 navbar-dark container mb-0 p-0">
 					<div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar">
 					  <div class="offcanvas-header">
-						<div class="offcanvas-logo"><img src="{% static 'assets/images/logo-icon.png' %}" width="100" alt="">
+						<div class="offcanvas-logo"><img src="{% static 'assets/images/logo-icon.png' %}?v=2" width="110" alt="ManirShop.com">
 						</div>
 						<button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
 					  </div>
