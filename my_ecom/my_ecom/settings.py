@@ -55,11 +55,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
     'smart_selects',
     'shopingo',
     'accounts',
     'social_django',
-    'ckeditor',
+    'django_ckeditor_5',
 ]
 
 MIDDLEWARE = [
@@ -100,13 +101,28 @@ WSGI_APPLICATION = 'my_ecom.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+# Set DB_ENGINE=postgresql in .env for production; defaults to SQLite locally.
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'data.sqlite3',
+DB_ENGINE = os.getenv('DB_ENGINE', 'sqlite3').strip().lower()
+if DB_ENGINE in {'postgresql', 'postgres', 'django.db.backends.postgresql'}:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('DB_NAME', 'shoppingo'),
+            'USER': os.getenv('DB_USER', 'postgres'),
+            'PASSWORD': os.getenv('DB_PASSWORD', ''),
+            'HOST': os.getenv('DB_HOST', 'localhost'),
+            'PORT': os.getenv('DB_PORT', '5432'),
+            'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '60')),
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'data.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -145,12 +161,9 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [static_dir]
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
-STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_DIRS = [BASE_DIR / "static"]
-STATICFILES_DIRS  = [static_dir,]
-STATIC_ROOT = 'staticfiles'
 
 STORAGES = {
     'default': {
@@ -166,6 +179,9 @@ WHITENOISE_USE_FINDERS = DEBUG
 
 # Serve uploaded media via Django when Nginx/S3 is not configured (local / small deploys)
 SERVE_MEDIA = _env_bool('SERVE_MEDIA', default=True)
+
+# Demo online payment methods (CARD/PAYPAL/NETBANKING) are disabled in production unless explicitly enabled
+ALLOW_DEMO_PAYMENTS = _env_bool('ALLOW_DEMO_PAYMENTS', default=DEBUG)
 
 # Optional message shown on the 503 maintenance error page
 MAINTENANCE_ETA = os.getenv('MAINTENANCE_ETA', '').strip()
@@ -220,12 +236,55 @@ else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 
+CKEDITOR_5_CONFIGS = {
+    'default': {
+        'toolbar': [
+            'heading', '|', 'bold', 'italic', 'link',
+            'bulletedList', 'numberedList', 'blockQuote',
+        ],
+    },
+}
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '[{asctime}] {levelname} {name}: {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': os.getenv('DJANGO_LOG_LEVEL', 'INFO'),
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+    },
+}
+
 # Security hardening (tunable via .env for local HTTP vs HTTPS production)
 SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', default=False)
 SESSION_COOKIE_SECURE = _env_bool('SESSION_COOKIE_SECURE', default=False)
 CSRF_COOKIE_SECURE = _env_bool('CSRF_COOKIE_SECURE', default=False)
+SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False)
+SECURE_HSTS_PRELOAD = _env_bool('SECURE_HSTS_PRELOAD', default=False)
+if _env_bool('USE_X_FORWARDED_PROTO', default=False):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = False  # Django forms need readable CSRF cookie in many setups
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
 X_FRAME_OPTIONS = 'DENY'
+

@@ -67,7 +67,12 @@ def cart_context(request):
         cart_items_with_total = []
 
         for item in cart_items:
-            item_total = Decimal(item.quantity) * Decimal(item.product.orginal_price)
+            unit_price = (
+                item.product.orginal_price
+                if item.product.orginal_price is not None
+                else item.product.price
+            )
+            item_total = Decimal(item.quantity) * Decimal(unit_price or 0)
             total_items += item.quantity
             subtotal += item_total
             cart_items_with_total.append({

@@ -1,0 +1,43 @@
+{% extends 'base/base-code.html' %}
+{% block title %}Privacy Policy{% endblock title %}
+{% block main-content %}
+<div class="page-wrapper">
+	<div class="page-content">
+		<section class="py-3 border-bottom border-top d-none d-md-flex bg-light">
+			<div class="container">
+				<div class="page-breadcrumb d-flex align-items-center">
+					<h3 class="breadcrumb-title pe-3">Privacy Policy</h3>
+					<div class="ms-auto">
+						<nav aria-label="breadcrumb">
+							<ol class="breadcrumb mb-0 p-0">
+								<li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="bx bx-home-alt"></i> Home</a></li>
+								<li class="breadcrumb-item active" aria-current="page">Privacy Policy</li>
+							</ol>
+						</nav>
+					</div>
+				</div>
+			</div>
+		</section>
+		<section class="py-4">
+			<div class="container">
+				<div class="card rounded-0 border">
+					<div class="card-body p-4">
+						<h4 class="mb-3">Privacy Policy</h4>
+						<p>We respect your privacy and are committed to protecting your personal information. We collect only the details necessary to process your orders, deliver products, and provide customer support (such as your name, email address, phone number, and shipping address).</p>
+						<h6 class="mt-4">How We Use Your Information</h6>
+						<ul>
+							<li>To process and fulfill your orders, invoices, and shipments.</li>
+							<li>To send order status updates and respond to support inquiries.</li>
+							<li>To improve our store experience and prevent fraudulent transactions.</li>
+						</ul>
+						<h6 class="mt-4">Cookies &amp; Third-Party Services</h6>
+						<p>We use essential cookies to keep your shopping cart and session active. When you use third-party sign-in or payment providers, their respective privacy policies apply.</p>
+						<h6 class="mt-4">Contact Us</h6>
+						<p class="mb-0">If you have any questions about your data or wish to request deletion, please reach out via our <a href="{% url 'contact' %}">Contact page</a>{% if personal_info and personal_info.email %} or email us at {{ personal_info.email }}{% endif %}.</p>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</div>
+{% endblock main-content %}

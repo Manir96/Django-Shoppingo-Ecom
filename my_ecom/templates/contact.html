@@ -39,28 +39,29 @@
 					<div class="row">
 						<div class="col-lg-8">
 							<div class="p-3 bg-light">
-								<form>
+								<form method="post" action="{% url 'contact' %}">
+									{% csrf_token %}
 									<div class="form-body">
 										<h6 class="mb-0 text-uppercase">Drop us a line</h6>
 										<div class="my-3 border-bottom"></div>
 										<div class="mb-3">
 											<label class="form-label">Enter Your Name</label>
-											<input type="text" class="form-control" />
+											<input type="text" name="name" class="form-control" required />
 										</div>
 										<div class="mb-3">
 											<label class="form-label">Enter Email</label>
-											<input type="text" class="form-control" />
+											<input type="email" name="email" class="form-control" required />
 										</div>
 										<div class="mb-3">
 											<label class="form-label">Phone Number</label>
-											<input type="text" class="form-control" />
+											<input type="text" name="phone" class="form-control" />
 										</div>
 										<div class="mb-3">
 											<label class="form-label">Message</label>
-											<textarea class="form-control" rows="4" cols="4"></textarea>
+											<textarea name="message" class="form-control" rows="4" cols="4" required></textarea>
 										</div>
 										<div class="mb-3">
-											<button class="btn btn-dark btn-ecomm">Send Message</button>
+											<button type="submit" class="btn btn-dark btn-ecomm">Send Message</button>
 										</div>
 									</div>
 								</form>
@@ -70,20 +71,25 @@
 							<div class="p-3 bg-light">
 								<div class="address mb-3">
 									<h6 class="mb-0 text-uppercase">Address</h6>
-									<p class="mb-0 font-12">123 Street Name, City, Australia</p>
+									<p class="mb-0 font-12">{{ personal_info.address_line|default:"Dhaka, Bangladesh" }}</p>
 								</div>
 								<div class="phone mb-3">
 									<h6 class="mb-0 text-uppercase">Phone</h6>
-									<p class="mb-0 font-13">Toll Free (123) 472-796</p>
-									<p class="mb-0 font-13">Mobile : +91-9910XXXX</p>
+									<p class="mb-0 font-13">{{ personal_info.phone_number|default:"Contact via support ticket" }}</p>
 								</div>
 								<div class="email mb-3">
 									<h6 class="mb-0 text-uppercase">Email</h6>
-									<p class="mb-0 font-13">mail@example.com</p>
+									<p class="mb-0 font-13">{{ personal_info.email|default:"support@manirshop.com" }}</p>
 								</div>
 								<div class="working-days mb-3">
 									<h6 class="mb-0 text-uppercase">WORKING DAYS</h6>
-									<p class="mb-0 font-13">Mon - FRI / 9:30 AM - 6:30 PM</p>
+									<p class="mb-0 font-13">
+										{% if personal_info.working_time_start and personal_info.working_time_end %}
+											{{ personal_info.working_time_start|time:"g:i A" }} - {{ personal_info.working_time_end|time:"g:i A" }}
+										{% else %}
+											Sat - Thu / 9:30 AM - 6:30 PM
+										{% endif %}
+									</p>
 								</div>
 							</div>
 						</div>

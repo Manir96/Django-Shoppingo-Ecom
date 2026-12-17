@@ -6,12 +6,14 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from django.utils.crypto import get_random_string
 
 from .models import (
     Cart,
     CompletedOrder,
+    Coupon,
     Invoice,
     Order,
     OrderStatus,
@@ -178,7 +180,7 @@ def send_order_confirmation_email(order: Order, completed_order: CompletedOrder,
 
 
 @transaction.atomic
-def finalize_order(order: Order) -> tuple[CompletedOrder, Invoice, Payment]:
+def finalize_order(order: Order, coupon_code: str | None = None) -> tuple[CompletedOrder, Invoice, Payment]:
     """Validate stock, place order, reduce inventory, invoice, mark payment."""
     order = Order.objects.select_for_update().get(pk=order.pk)
 
@@ -199,6 +201,9 @@ def finalize_order(order: Order) -> tuple[CompletedOrder, Invoice, Payment]:
         )
 
     reduce_stock_for_order(order)
+
+    if coupon_code and order.discount and order.discount > 0:
+        Coupon.objects.filter(code__iexact=coupon_code).update(used_count=F('used_count') + 1)
 
     confirmed_status, _ = OrderStatus.objects.get_or_create(status='confirmed')
     order.status = Order.STATUS_PLACED

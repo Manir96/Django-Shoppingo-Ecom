@@ -1,0 +1,39 @@
+{% extends 'base/base-code.html' %}
+{% block title %}Terms &amp; Conditions{% endblock title %}
+{% block main-content %}
+<div class="page-wrapper">
+	<div class="page-content">
+		<section class="py-3 border-bottom border-top d-none d-md-flex bg-light">
+			<div class="container">
+				<div class="page-breadcrumb d-flex align-items-center">
+					<h3 class="breadcrumb-title pe-3">Terms &amp; Conditions</h3>
+					<div class="ms-auto">
+						<nav aria-label="breadcrumb">
+							<ol class="breadcrumb mb-0 p-0">
+								<li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="bx bx-home-alt"></i> Home</a></li>
+								<li class="breadcrumb-item active" aria-current="page">Terms &amp; Conditions</li>
+							</ol>
+						</nav>
+					</div>
+				</div>
+			</div>
+		</section>
+		<section class="py-4">
+			<div class="container">
+				<div class="card rounded-0 border">
+					<div class="card-body p-4">
+						<h4 class="mb-3">Terms &amp; Conditions</h4>
+						<p>By accessing or placing an order on this store, you agree to the terms below.</p>
+						<h6 class="mt-4">Orders &amp; Availability</h6>
+						<p>All orders are subject to product availability and stock confirmation. We reserve the right to cancel or limit quantities if an item is out of stock or priced incorrectly.</p>
+						<h6 class="mt-4">Pricing &amp; Payments</h6>
+						<p>Prices are displayed clearly at checkout along with any applicable shipping charges or coupon discounts. Orders are confirmed once payment is authorized or Cash on Delivery is selected.</p>
+						<h6 class="mt-4">Accounts</h6>
+						<p class="mb-0">You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account.</p>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</div>
+{% endblock main-content %}

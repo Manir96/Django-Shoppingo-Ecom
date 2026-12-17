@@ -10,7 +10,6 @@ urlpatterns = [
     path('errors/<int:code>/', error_views.preview_error, name='error-preview'),
     path('product-detail/<slug:slug>/', views.product_detail, name='product-detail'),
     path('product-comparison/', views.product_comparison, name='product-comparison'),
-    path('starter-page/', views.starter_page, name='starter-page'),
     
     path('order-tracking/', views.order_tracking, name='order-tracking'),
     path('checkout-shipping/', views.checkout_shipping, name='checkout-shipping'),
@@ -23,6 +22,10 @@ urlpatterns = [
     
     path('about/', views.about_page, name='about'),
     path('contact/', views.contact_page, name='contact'),
+    path('privacy-policy/', views.privacy_policy, name='privacy-policy'),
+    path('terms-conditions/', views.terms_conditions, name='terms-conditions'),
+    path('refund-policy/', views.refund_policy, name='refund-policy'),
+    path('faq/', views.faq_page, name='faq'),
 
 
 

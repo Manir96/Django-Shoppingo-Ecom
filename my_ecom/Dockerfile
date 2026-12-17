@@ -14,10 +14,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy all project files
 COPY . .
 
-# Collect static files (optional for production)
-RUN python manage.py collectstatic --noinput || true
+# Collect static files for WhiteNoise
+RUN SECRET_KEY=build-only-placeholder python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
-# Run the Django development server
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+# Run with Gunicorn in production
+CMD ["gunicorn", "my_ecom.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]

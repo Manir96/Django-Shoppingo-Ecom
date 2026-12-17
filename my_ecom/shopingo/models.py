@@ -1,7 +1,7 @@
 from django.db import models
 from django.utils.text import slugify
 from django.contrib.auth import get_user_model
-from ckeditor.fields import RichTextField
+from django_ckeditor_5.fields import CKEditor5Field
 import re
 from smart_selects.db_fields import ChainedForeignKey
 from django.contrib.auth.models import User
@@ -127,9 +127,9 @@ class Product(models.Model):
     brand_name = models.CharField(max_length=100, blank=True)
     short_description = models.CharField(max_length=300, blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    description = RichTextField(blank=True, null=True)
-    description_details = RichTextField(blank=True, null=True)
-    more_information = RichTextField(blank=True, null=True)
+    description = CKEditor5Field(blank=True, null=True, config_name='default')
+    description_details = CKEditor5Field(blank=True, null=True, config_name='default')
+    more_information = CKEditor5Field(blank=True, null=True, config_name='default')
     discount_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     orginal_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     stock = models.PositiveIntegerField(default=0)
@@ -188,19 +188,27 @@ class Product(models.Model):
         if not self.meta_description and self.short_description:
             self.meta_description = self.short_description[:160]
         
-        # ✅ Smart auto calculation
-        if self.price and self.orginal_price:
-            # Case 1: User entered orginal price — calculate discount amount
+        # Smart auto calculation (also keeps selling price in sync when price is edited)
+        if self.pk:
+            old = Product.objects.filter(pk=self.pk).values(
+                'price', 'orginal_price', 'discount_price'
+            ).first()
+            if (
+                old
+                and old['price'] != self.price
+                and old['orginal_price'] == self.orginal_price
+                and old['discount_price'] == self.discount_price
+            ):
+                discount = self.discount_price or Decimal('0')
+                self.orginal_price = max(Decimal('0'), self.price - discount)
+
+        if self.price is not None and self.orginal_price is not None and self.orginal_price < self.price:
             self.discount_price = self.price - self.orginal_price
-
-        elif self.price and self.discount_price:
-            # Case 2: User entered discount amount — calculate orginal price
-            self.orginal_price = self.price - self.discount_price
-
+        elif self.price is not None and self.discount_price:
+            self.orginal_price = max(Decimal('0'), self.price - self.discount_price)
         else:
-            # Case 3: Only price entered
             self.orginal_price = self.price
-            self.discount_price = 0
+            self.discount_price = Decimal('0')
 
         super().save(*args, **kwargs)
 
@@ -382,6 +390,8 @@ class Coupon(models.Model):
     valid_from = models.DateTimeField(blank=True, null=True)
     valid_to = models.DateTimeField(blank=True, null=True)
     active = models.BooleanField(default=True, blank=True, null=True)
+    max_uses = models.PositiveIntegerField(default=0, help_text="0 = unlimited")
+    used_count = models.PositiveIntegerField(default=0)
     products = models.ManyToManyField(Product, blank=True, )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -397,6 +407,8 @@ class Coupon(models.Model):
     def is_valid(self):
         """Check if the coupon is currently valid and active."""
         if not self.active or not self.discount_percent:
+            return False
+        if self.max_uses and self.used_count >= self.max_uses:
             return False
         now = timezone.now()
         if self.valid_from and now < self.valid_from:
@@ -885,7 +897,7 @@ class PersonalInfo(models.Model):
     working_day_end = models.TimeField(null=True, blank=True)
     working_time_start = models.TimeField(null=True, blank=True)
     working_time_end = models.TimeField(null=True, blank=True)
-    our_story = RichTextField(blank=True, null=True)
+    our_story = CKEditor5Field(blank=True, null=True, config_name='default')
 
     def __str__(self):
         return f"Personal Info ({self.email})"

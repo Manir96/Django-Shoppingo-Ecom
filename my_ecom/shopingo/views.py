@@ -243,10 +243,7 @@ def product_detail(request, slug):
     return render(request, 'products/product-details.html', context)
 
 def product_comparison(request):
-    return render(request, 'products/product-comparison')
-
-def starter_page(request):
-    return render(request, 'products/starter-page.html')
+    return render(request, 'products/product-comparison.html')
 
 
 
@@ -814,7 +811,9 @@ def checkout_complete(request, order_id):
         return redirect('shopping-cart')
 
     try:
-        completed_order, invoice, payment = finalize_order(order)
+        completed_order, invoice, payment = finalize_order(
+            order, coupon_code=request.session.get('coupon_code')
+        )
     except StockError as exc:
         messages.error(request, str(exc))
         return redirect('shopping-cart')
@@ -862,12 +861,23 @@ def order_tracking(request):
             if not order_data:
                 messages.error(request, "No order found for that tracking ID.")
 
+    masked_phone = None
+    if order_data and order_data.shipping_address and order_data.shipping_address.phone:
+        raw_phone = order_data.shipping_address.phone.strip()
+        if request.user.is_authenticated and order_data.order.user_id == request.user.id:
+            masked_phone = raw_phone
+        elif len(raw_phone) > 4:
+            masked_phone = f"{'•' * (len(raw_phone) - 4)}{raw_phone[-4:]}"
+        else:
+            masked_phone = raw_phone
+
     return render(
         request,
         'orders/order-tracking.html',
         {
             'order_data': order_data,
             'tracking_id': tracking_id,
+            'masked_phone': masked_phone,
         },
     )
 
@@ -899,7 +909,45 @@ def about_page(request):
     }
     return render(request, 'about.html', context)
 
+def privacy_policy(request):
+    return render(request, 'legal/privacy-policy.html')
+
+def terms_conditions(request):
+    return render(request, 'legal/terms-conditions.html')
+
+def refund_policy(request):
+    return render(request, 'legal/refund-policy.html')
+
+def faq_page(request):
+    return render(request, 'legal/faq.html')
+
 def contact_page(request):
+    if request.method == "POST":
+        name = (request.POST.get("name") or "").strip()
+        email = (request.POST.get("email") or "").strip()
+        phone = (request.POST.get("phone") or "").strip()
+        message_body = (request.POST.get("message") or "").strip()
+
+        if not name or not email or not message_body:
+            messages.error(request, "Please fill in your name, email, and message.")
+        else:
+            from django.conf import settings
+            from django.core.mail import send_mail
+
+            recipient = settings.EMAIL_HOST_USER or settings.DEFAULT_FROM_EMAIL
+            try:
+                send_mail(
+                    subject=f"Contact Inquiry from {name}",
+                    message=f"Name: {name}\nEmail: {email}\nPhone: {phone or '-'}\n\n{message_body}",
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[recipient],
+                    fail_silently=False,
+                )
+                messages.success(request, "Thank you! Your message has been sent.")
+                return redirect("contact")
+            except Exception:
+                logger.exception("Failed to send contact form email")
+                messages.error(request, "Could not send your message right now. Please try again later.")
     return render(request, 'contact.html')
 
 

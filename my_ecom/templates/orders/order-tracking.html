@@ -54,8 +54,8 @@
 								{% else %}
 									N/A
 								{% endif %}
-								{% if order_data.shipping_address %}
-									| {{ order_data.shipping_address.phone }}
+								{% if masked_phone %}
+									| {{ masked_phone }}
 								{% endif %}
 							</p>
 						</div>

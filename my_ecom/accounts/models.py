@@ -4,7 +4,6 @@ import uuid
 from django.utils import timezone
 from datetime import timedelta
 from smart_selects.db_fields import ChainedForeignKey
-from ckeditor.fields import RichTextField
 
 class CountryName(models.Model):
     nameName = models.CharField(max_length=100, unique=True)

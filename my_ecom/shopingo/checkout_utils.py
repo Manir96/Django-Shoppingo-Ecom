@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.utils import timezone
@@ -133,7 +134,7 @@ def coupon_discount_for_subtotal(request, subtotal: Decimal) -> Decimal:
 def apply_coupon_to_order(order: Order, request) -> None:
     discount = coupon_discount_for_subtotal(request, order.subtotal)
     order.discount = discount
-    order.total_amount = order.subtotal + order.shipping_charge - discount
+    order.total_amount = max(Decimal("0.00"), order.subtotal + order.shipping_charge - discount)
     order.save(update_fields=["discount", "total_amount"])
     request.session["coupon_discount"] = str(discount)
 
@@ -167,6 +168,11 @@ def process_demo_payment(order: Order, method: str, post) -> tuple[Payment | Non
     allowed = {c[0] for c in Payment.METHOD_CHOICES}
     if method not in allowed:
         return None, ["Invalid payment method."]
+
+    if method != Payment.METHOD_COD and not getattr(settings, "ALLOW_DEMO_PAYMENTS", False):
+        return None, [
+            "Online payment gateway is not enabled yet. Please select Cash on Delivery."
+        ]
 
     errors: list[str] = []
     notes = ""

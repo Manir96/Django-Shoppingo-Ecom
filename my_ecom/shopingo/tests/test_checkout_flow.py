@@ -3,7 +3,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -177,6 +177,7 @@ class CheckoutFlowTests(TestCase):
         self.assertFalse(Cart.objects.filter(user=self.user).exists())
         self.assertNotIn("order_id", self.client.session)
 
+    @override_settings(ALLOW_DEMO_PAYMENTS=True)
     def test_card_validation_and_success(self):
         self._post_details()
         self.client.post(
@@ -214,6 +215,7 @@ class CheckoutFlowTests(TestCase):
         self.assertEqual(order.payment.method, "CARD")
         self.assertEqual(order.payment.status, Payment.STATUS_COMPLETED)
 
+    @override_settings(ALLOW_DEMO_PAYMENTS=True)
     def test_paypal_and_netbanking(self):
         self._post_details()
         self.client.post(

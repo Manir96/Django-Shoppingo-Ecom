@@ -83,41 +83,64 @@ def customer_dashboard(request):
 @login_required
 @role_required(['seller'])
 def seller_dashboard(request):
-    return render(request, 'accounts/seller_dashboard.html')
+    if request.user.is_staff:
+        return redirect('admin:index')
+    return redirect('account-dashboard')
 
 
 @login_required
 @role_required(['admin', 'superadmin'])
 def admin_dashboard(request):
-    return render(request, 'accounts/admin_dashboard.html')
+    if request.user.is_staff:
+        return redirect('admin:index')
+    return redirect('account-dashboard')
 
 
 def forgot_password(request):
     if request.method == "POST":
-        email = request.POST.get("email")
-        if User.objects.filter(email=email).exists():
-            code = str(random.randint(100000, 999999))
-            PasswordResetCode.objects.create(email=email, code=code)
-            send_mail(
-                "Password Reset Code",
-                f"Your reset code is {code}",
-                settings.DEFAULT_FROM_EMAIL,
-                [email],
-                fail_silently=True,
-            )
+        email = (request.POST.get("email") or "").strip()
+        if email:
+            if User.objects.filter(email__iexact=email).exists():
+                code = str(random.randint(100000, 999999))
+                PasswordResetCode.objects.create(email=email, code=code)
+                try:
+                    send_mail(
+                        "Password Reset Code",
+                        f"Your reset code is {code}",
+                        settings.DEFAULT_FROM_EMAIL,
+                        [email],
+                        fail_silently=False,
+                    )
+                except Exception:
+                    pass
             request.session['reset_email'] = email
+            request.session['reset_attempts'] = 0
+            messages.info(request, "If an account with that email exists, a reset code has been sent.")
             return redirect("verify_code")
-        messages.error(request, "Email not registered!")
+        messages.error(request, "Please enter your email address.")
     return render(request, "accounts/forgot_password.html")
 
 
 def verify_code(request):
+    email = request.session.get('reset_email')
+    if not email:
+        messages.error(request, "Please enter your email first.")
+        return redirect("forgot-password")
+
     if request.method == "POST":
-        code = request.POST.get("code")
-        email = request.session.get('reset_email')
-        obj = PasswordResetCode.objects.filter(email=email, code=code).last()
+        attempts = int(request.session.get('reset_attempts', 0)) + 1
+        request.session['reset_attempts'] = attempts
+        if attempts > 5:
+            request.session.pop('reset_email', None)
+            request.session.pop('reset_attempts', None)
+            messages.error(request, "Too many invalid attempts. Please request a new code.")
+            return redirect("forgot-password")
+
+        code = (request.POST.get("code") or "").strip()
+        obj = PasswordResetCode.objects.filter(email__iexact=email, code=code).last()
         if obj and obj.is_valid():
             request.session['verified'] = True
+            request.session.pop('reset_attempts', None)
             return redirect("reset-password")
         messages.error(request, "Invalid or expired code")
     return render(request, "accounts/verify_code.html")
@@ -139,9 +162,10 @@ def reset_password(request):
             messages.error(request, "Password must be at least 8 characters.")
         else:
             try:
-                user = CustomUser.objects.get(email=email)
+                user = CustomUser.objects.get(email__iexact=email)
                 user.set_password(password)
                 user.save()
+                PasswordResetCode.objects.filter(email__iexact=email).delete()
                 request.session.pop('verified', None)
                 request.session.pop('reset_email', None)
                 messages.success(request, "Password reset successfully!")
