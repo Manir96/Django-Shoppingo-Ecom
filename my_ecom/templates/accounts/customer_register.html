@@ -75,11 +75,21 @@
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <label class="form-label">Password</label>
-                                                        {{ form.password1 }}
+                                                        <div class="input-group">
+                                                            {{ form.password1 }}
+                                                            <button type="button" class="btn btn-outline-secondary toggle-password" aria-label="Toggle password visibility">
+                                                                <i class="bx bx-hide"></i>
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <label class="form-label">Confirm Password</label>
-                                                        {{ form.password2 }}
+                                                        <div class="input-group">
+                                                            {{ form.password2 }}
+                                                            <button type="button" class="btn btn-outline-secondary toggle-password" aria-label="Toggle password visibility">
+                                                                <i class="bx bx-hide"></i>
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                     <div class="col-12">
                                                         <label class="form-label">Country</label>
@@ -114,6 +124,23 @@
 	<!--end page wrapper -->
 
     <script>
+        document.querySelectorAll('.toggle-password').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var input = this.closest('.input-group').querySelector('input');
+                var icon = this.querySelector('i');
+                if (!input) return;
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('bx-hide');
+                    icon.classList.add('bx-show');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('bx-show');
+                    icon.classList.add('bx-hide');
+                }
+            });
+        });
+
         setTimeout(function () {
             var alertElement = document.getElementById('success-alert');
             if (alertElement) {
@@ -121,7 +148,7 @@
             alert.close();
             }
         }, 7000);
-        </script>
+    </script>
 
 
 {% endblock main-content %}

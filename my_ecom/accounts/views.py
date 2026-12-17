@@ -117,9 +117,7 @@ def customer_login(request):
     if request.method == 'POST':
         form = CustomerLoginForm(request, data=request.POST)
         if form.is_valid():
-            email = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password')
-            user = authenticate(request, email=email, password=password)
+            user = form.get_user()
             if user is not None and user.role and user.role.name == 'customer':
                 login(request, user)
                 pending = request.session.pop('pending_product_action', None)

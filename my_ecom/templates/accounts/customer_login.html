@@ -74,7 +74,12 @@
                                                     </div>
                                                     <div class="col-12">
                                                         {{ form.password.label_tag }}
-                                                        {{ form.password }}
+                                                        <div class="input-group">
+                                                            {{ form.password }}
+                                                            <button type="button" class="btn btn-outline-secondary toggle-password" aria-label="Toggle password visibility">
+                                                                <i class="bx bx-hide"></i>
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                     <div class="col-md-6">
                                                         <div class="form-check form-switch">
@@ -107,6 +112,23 @@
 
 
 <script>
+    document.querySelectorAll('.toggle-password').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = this.closest('.input-group').querySelector('input');
+            var icon = this.querySelector('i');
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bx-hide');
+                icon.classList.add('bx-show');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bx-show');
+                icon.classList.add('bx-hide');
+            }
+        });
+    });
+
     // Auto-close all messages after 7 sec
     setTimeout(function () {
         var alerts = document.querySelectorAll('[id^="alert-"]');

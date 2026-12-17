@@ -1,6 +1,7 @@
 from pathlib import Path
 import os
 
+from django.contrib.messages import constants as message_constants
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -271,6 +272,11 @@ LOGGING = {
             'propagate': False,
         },
     },
+}
+
+# Map Django's ERROR level to Bootstrap's 'danger' alert class
+MESSAGE_TAGS = {
+    message_constants.ERROR: 'danger',
 }
 
 # Security hardening (tunable via .env for local HTTP vs HTTPS production)
