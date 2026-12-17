@@ -959,7 +959,7 @@ def contact_page(request):
             from django.conf import settings
             from django.core.mail import send_mail
 
-            recipient = settings.EMAIL_HOST_USER or settings.DEFAULT_FROM_EMAIL
+            recipient = getattr(settings, "ADMIN_EMAIL", "") or settings.EMAIL_HOST_USER or settings.DEFAULT_FROM_EMAIL
             try:
                 send_mail(
                     subject=f"Contact Inquiry from {name}",
