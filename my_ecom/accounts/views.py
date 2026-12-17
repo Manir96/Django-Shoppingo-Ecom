@@ -47,10 +47,17 @@ def customer_register(request):
     else:
         form = CustomerRegistrationForm()
     countries = CountryName.objects.all()
+    google_oauth_enabled = bool(
+        settings.SOCIAL_AUTH_GOOGLE_OAUTH2_KEY and settings.SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET
+    )
     return render(
         request,
         'accounts/customer_register.html',
-        {'form': form, 'countries': countries},
+        {
+            'form': form,
+            'countries': countries,
+            'google_oauth_enabled': google_oauth_enabled,
+        },
     )
 
 
@@ -71,7 +78,14 @@ def customer_login(request):
             messages.error(request, "Invalid email or password.")
     else:
         form = CustomerLoginForm()
-    return render(request, 'accounts/customer_login.html', {'form': form})
+    google_oauth_enabled = bool(
+        settings.SOCIAL_AUTH_GOOGLE_OAUTH2_KEY and settings.SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET
+    )
+    return render(
+        request,
+        'accounts/customer_login.html',
+        {'form': form, 'google_oauth_enabled': google_oauth_enabled},
+    )
 
 
 @login_required
