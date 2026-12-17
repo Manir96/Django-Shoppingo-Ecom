@@ -117,7 +117,6 @@ jobs:
           tar czf /tmp/deploy.tgz \
             --exclude='./.git' \
             --exclude='./venv' \
-            --exclude='./my_ecom/media' \
             --exclude='./my_ecom/staticfiles' \
             --exclude='./.cursor' \
             -C "$GITHUB_WORKSPACE" .
