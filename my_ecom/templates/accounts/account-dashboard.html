@@ -206,7 +206,7 @@
 				{% else %}
 				<span class="dash-avatar lg dash-avatar-fallback">{{ request.user.get_short_name|slice:":1"|upper }}</span>
 				{% endif %}
-				<div>
+				<div style="min-width: 0; overflow-wrap: anywhere;">
 					<strong>{{ request.user.get_full_name }}</strong>
 					<div class="small text-muted">{{ request.user.email }}</div>
 					{% if request.user.phone %}<div class="small text-muted">{{ request.user.phone }}</div>{% endif %}

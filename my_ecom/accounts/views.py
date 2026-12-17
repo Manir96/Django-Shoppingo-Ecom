@@ -37,10 +37,13 @@ def customer_register(request):
         form = CustomerRegistrationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            request.session['prefill_login_email'] = user.email
+            request.session['prefill_login_password'] = form.cleaned_data.get('password1', '')
             messages.success(
                 request,
-                "Registration successful — welcome, {}!".format(user.first_name or user.email),
+                "Registration successful — welcome, {}! Click Sign in to continue.".format(
+                    user.first_name or user.email
+                ),
             )
             return redirect('customer_login')
         messages.error(request, "There were errors in your registration form. Please fix them and try again.")
@@ -61,6 +64,55 @@ def customer_register(request):
     )
 
 
+def _apply_pending_product_action(request, user, pending):
+    """Apply a cart/wishlist action saved before login/signup and return redirect target."""
+    from shopingo.models import Cart, Product, Wishlist
+    from shopingo.services import StockError, validate_quantity_against_stock
+
+    product_id = pending.get("product_id")
+    action = (pending.get("action") or "").strip()
+    if not product_id or not action:
+        return None
+    product = Product.objects.filter(id=product_id).first()
+    if not product:
+        return None
+
+    color = pending.get("color", "")
+    size = pending.get("size", "")
+    if action in ("cart", "add_to_cart"):
+        try:
+            qty = max(1, int(pending.get("quantity", 1)))
+        except (TypeError, ValueError):
+            qty = 1
+        cart_item = Cart.objects.filter(user=user, product=product).first()
+        existing_qty = cart_item.quantity if cart_item else 0
+        try:
+            validate_quantity_against_stock(
+                product, qty, color=color, size=size, extra_in_cart=existing_qty
+            )
+        except StockError as exc:
+            messages.error(request, str(exc))
+            return "shopping-cart"
+        if cart_item:
+            cart_item.quantity = existing_qty + qty
+            cart_item.color = color or cart_item.color
+            cart_item.size = size or cart_item.size
+            cart_item.save()
+        else:
+            Cart.objects.create(
+                user=user, product=product, quantity=qty, color=color, size=size
+            )
+        Wishlist.objects.filter(user=user, product=product).delete()
+        messages.success(request, f"{product.title} added to your cart!")
+        return "shopping-cart"
+
+    if action in ("wishlist", "add_to_wishlist"):
+        Wishlist.objects.get_or_create(user=user, product=product)
+        messages.success(request, f"{product.title} added to your wishlist!")
+        return "wishlist"
+    return None
+
+
 def customer_login(request):
     if request.method == 'POST':
         form = CustomerLoginForm(request, data=request.POST)
@@ -70,6 +122,11 @@ def customer_login(request):
             user = authenticate(request, email=email, password=password)
             if user is not None and user.role and user.role.name == 'customer':
                 login(request, user)
+                pending = request.session.pop('pending_product_action', None)
+                if pending:
+                    redirect_target = _apply_pending_product_action(request, user, pending)
+                    if redirect_target:
+                        return redirect(redirect_target)
                 messages.success(request, f"Welcome {user.get_full_name()}!")
                 next_url = request.GET.get('next') or 'account-dashboard'
                 return redirect(next_url)
@@ -77,7 +134,11 @@ def customer_login(request):
         else:
             messages.error(request, "Invalid email or password.")
     else:
-        form = CustomerLoginForm()
+        prefill_email = request.session.pop('prefill_login_email', '')
+        prefill_password = request.session.pop('prefill_login_password', '')
+        form = CustomerLoginForm(initial={'username': prefill_email} if prefill_email else None)
+        if prefill_password:
+            form.fields['password'].widget.attrs['value'] = prefill_password
     google_oauth_enabled = bool(
         settings.SOCIAL_AUTH_GOOGLE_OAUTH2_KEY and settings.SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET
     )

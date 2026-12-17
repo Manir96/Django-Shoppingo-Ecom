@@ -250,7 +250,6 @@ def product_comparison(request):
 
 
 
-@login_required(login_url='customer_login')
 def handle_product_action(request):
     if request.method != "POST":
         # Non-POST requests go home (or adjust as you wish)
@@ -261,6 +260,32 @@ def handle_product_action(request):
     color = request.POST.get("color", "")
     size = request.POST.get("size", "")
     action = request.POST.get("action", "").strip()
+
+    is_ajax = request.headers.get("x-requested-with") == "XMLHttpRequest"
+
+    if not request.user.is_authenticated:
+        if product_id and action:
+            request.session["pending_product_action"] = {
+                "product_id": product_id,
+                "quantity": quantity,
+                "color": color,
+                "size": size,
+                "action": action,
+            }
+        if is_ajax:
+            from django.urls import reverse
+
+            return JsonResponse(
+                {
+                    "success": False,
+                    "login_required": True,
+                    "login_url": reverse("customer_login"),
+                    "message": "Please sign in to continue.",
+                },
+                status=401,
+            )
+        messages.info(request, "Please sign in or sign up to add this item to your cart.")
+        return redirect("customer_login")
 
     # Support multiple action names (aliases) for compatibility:
     # "cart" and "add_to_cart" -> add to cart
