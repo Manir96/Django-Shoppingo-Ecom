@@ -43,7 +43,15 @@ DEBUG = _env_bool('DEBUG', default=False)
 
 ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
 
-CSRF_TRUSTED_ORIGINS = _env_list('CSRF_TRUSTED_ORIGINS')
+CSRF_TRUSTED_ORIGINS = _env_list(
+    'CSRF_TRUSTED_ORIGINS',
+    default=[
+        'https://manirshop.com',
+        'https://www.manirshop.com',
+        'http://localhost:8000',
+        'http://127.0.0.1:8000',
+    ],
+)
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
